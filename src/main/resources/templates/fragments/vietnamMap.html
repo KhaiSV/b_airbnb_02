@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head></head>
+<body>
+<div class="map-canvas-box" th:fragment="map-widget(mapItems)" data-map-widget>
+    <!-- Stylized Vietnam Coast & Landmass SVG -->
+    <svg class="map-landmass-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M24,4 L54,6 L58,14 L51,21 L47,29 L55,39 L65,47 L69,58 L71,71 L63,82 L50,89 L38,94 L32,87 L41,77 L46,66 L44,53 L39,38 L31,26 L22,15 Z"
+              fill="#f3efe6" stroke="#d5d0c4" stroke-width="0.6" />
+        <ellipse cx="27" cy="88" rx="2.5" ry="3.8" fill="#f3efe6" stroke="#d5d0c4" stroke-width="0.5" />
+    </svg>
+
+    <div class="map-label-city" style="top: 8%; left: 26%;">Sa Pa</div>
+    <div class="map-label-city" style="top: 16%; left: 48%;">Hà Nội</div>
+    <div class="map-label-city" style="top: 41%; left: 43%;">Huế</div>
+    <div class="map-label-city" style="top: 48%; left: 66%;">Đà Nẵng · Hội An</div>
+    <div class="map-label-city" style="top: 71%; left: 70%;">Nha Trang</div>
+    <div class="map-label-city" style="top: 76%; left: 57%;">Đà Lạt</div>
+    <div class="map-label-city" style="top: 83%; left: 37%;">TP. HCM</div>
+    <div class="map-label-city" style="top: 90%; left: 19%;">Phú Quốc</div>
+
+    <button type="button"
+            class="map-price-pin"
+            th:each="h : ${mapItems}"
+            th:style="'left:' + ${h.mapX} + '%; top:' + ${h.mapY} + '%;'"
+            th:text="${@fmt.vndCompact(h.effectivePrice)}"
+            th:data-id="${h.id}"
+            th:data-title="${h.shortTitle}"
+            th:data-province="${h.province}"
+            th:data-price="${h.formattedEffectivePrice}"
+            th:data-star="${h.formattedStar}"
+            th:data-img="${h.coverPhoto}">
+        1.9tr ₫
+    </button>
+
+    <div class="map-preview-popup" data-map-popup>
+        <img alt="" class="map-popup-img" data-popup-img>
+        <div class="map-popup-body">
+            <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <span style="font-size:12px; color:var(--ink-secondary);" data-popup-province></span>
+                    <span style="font-size:12px; font-weight:600;"><i class="fa-solid fa-star"></i> <span data-popup-star></span></span>
+                </div>
+                <div style="font-size:14px; font-weight:700; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" data-popup-title></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+                <span style="font-size:14px; font-weight:700;" data-popup-price></span>
+                <a href="#" class="btn-dark" style="padding:6px 12px; font-size:12px;" data-popup-link>Xem chi tiết</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

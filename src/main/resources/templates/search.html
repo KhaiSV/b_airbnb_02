@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/head :: common-head('Tìm kiếm chỗ ở | Airbnb')}"></head>
+<body>
+
+    <div th:replace="~{fragments/header :: site-header}"></div>
+
+    <!-- Categories Bar -->
+    <div class="categories-bar">
+        <div class="categories-inner">
+            <div class="categories-scroll-wrap">
+                <div class="categories-container">
+                    <a th:each="cat : ${allCategories}"
+                       th:href="@{/search(location=${filter.location}, category=${cat.slug}, checkIn=${filter.checkIn}, checkOut=${filter.checkOut}, adults=${filter.adults}, sortBy=${filter.sortBy}, showTotal=${showTotal})}"
+                       class="category-item"
+                       th:classappend="${activeCategory == cat.slug} ? ' active' : ''">
+                        <i th:class="${cat.iconClass}"></i>
+                        <span th:text="${cat.label}">Danh mục</span>
+                    </a>
+                </div>
+            </div>
+            <div class="categories-actions">
+                <button type="button" class="filter-trigger-btn" id="openFilterModalBtn">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Bộ lọc</span>
+                </button>
+                <a th:href="@{/search(location=${filter.location}, category=${filter.category}, sortBy=${filter.sortBy}, showTotal=${!showTotal})}"
+                   class="price-toggle-pill"
+                   th:classappend="${showTotal} ? ' active' : ''">
+                    <span>Hiển thị tổng giá trước thuế</span>
+                    <span class="toggle-switch"></span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Split Search Layout -->
+    <main class="search-page-shell">
+        <div class="search-summary-bar">
+            <div>
+                <h1 style="font-size: 18px; font-weight: 700;">
+                    <span th:text="${totalResults}">0</span> chỗ ở
+                    <span th:if="${filter.location != null and !filter.location.isEmpty()}"
+                          th:text="${' tại ' + filter.location}"></span>
+                </h1>
+                <p style="font-size: 13px; color: var(--ink-secondary); margin-top: 2px;">
+                    <span th:text="${filter.totalGuests + ' khách'}">2 khách</span>
+                    <span th:if="${filter.checkIn != null and !filter.checkIn.isEmpty()}"
+                          th:text="${' · ' + filter.checkIn + ' đến ' + filter.checkOut}"></span>
+                </p>
+            </div>
+
+            <div class="search-controls-row">
+                <form action="/search" method="get" style="display:flex; align-items:center; gap:8px;">
+                    <input type="hidden" name="location" th:value="${filter.location}">
+                    <input type="hidden" name="category" th:value="${filter.category}">
+                    <input type="hidden" name="adults" th:value="${filter.adults}">
+                    <input type="hidden" name="showTotal" th:value="${showTotal}">
+                    <select name="sortBy" class="sort-select" onchange="this.form.submit()">
+                        <option value="recommended" th:selected="${filter.sortBy == 'recommended'}">Sắp xếp: Phù hợp nhất</option>
+                        <option value="price_asc" th:selected="${filter.sortBy == 'price_asc'}">Giá: Thấp đến cao</option>
+                        <option value="price_desc" th:selected="${filter.sortBy == 'price_desc'}">Giá: Cao đến thấp</option>
+                        <option value="rating" th:selected="${filter.sortBy == 'rating'}">Đánh giá cao nhất</option>
+                    </select>
+                </form>
+
+                <button type="button" class="btn-ghost" id="toggleSearchMapBtn" th:unless="${dataUnavailable}">
+                    <i class="fa-solid fa-map"></i> <span>Ẩn bản đồ</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="search-split-layout" id="searchSplitLayout" th:classappend="${dataUnavailable} ? 'map-hidden' : ''">
+            <div>
+                <div class="listings-grid" th:if="${!#lists.isEmpty(results)}">
+                    <th:block th:each="h : ${results}">
+                        <div th:replace="~{fragments/homestayCard :: card(${h}, ${showTotal})}"></div>
+                    </th:block>
+                </div>
+
+                <!-- Pagination Controls -->
+                <div th:if="${totalPages > 1}" style="display:flex; justify-content:center; align-items:center; gap:14px; margin-top:32px; padding-top:20px; border-top:1px solid var(--border-light);">
+                    <a th:if="${currentPage > 0}"
+                       th:href="@{/search(location=${filter.location}, category=${filter.category}, type=${filter.type}, adults=${filter.adults}, minPrice=${filter.minPrice}, maxPrice=${filter.maxPrice}, minBedrooms=${filter.minBedrooms}, minBathrooms=${filter.minBathrooms}, sortBy=${filter.sortBy}, showTotal=${showTotal}, page=${currentPage - 1})}"
+                       class="btn-outline">
+                        <i class="fa-solid fa-chevron-left"></i> Trang trước
+                    </a>
+                    <span style="font-size:14px; font-weight:600; color:var(--ink-secondary);">
+                        Trang <span th:text="${currentPage + 1}">1</span> / <span th:text="${totalPages}">1</span>
+                    </span>
+                    <a th:if="${currentPage + 1 < totalPages}"
+                       th:href="@{/search(location=${filter.location}, category=${filter.category}, type=${filter.type}, adults=${filter.adults}, minPrice=${filter.minPrice}, maxPrice=${filter.maxPrice}, minBedrooms=${filter.minBedrooms}, minBathrooms=${filter.minBathrooms}, sortBy=${filter.sortBy}, showTotal=${showTotal}, page=${currentPage + 1})}"
+                       class="btn-outline">
+                        Trang sau <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                </div>
+
+                <th:block th:if="${dataUnavailable}"><div th:replace="~{fragments/dataError :: data-error}"></div></th:block>
+
+                <div th:if="${!dataUnavailable and #lists.isEmpty(results)}" style="text-align:center; padding: 64px 20px; border: 1px dashed var(--border-mid); border-radius: var(--radius-lg);">
+                    <i class="fa-solid fa-magnifying-glass-location" style="font-size: 40px; color: var(--ink-secondary); margin-bottom: 12px;"></i>
+                    <h3 style="margin-bottom: 6px;">Không tìm thấy chỗ ở phù hợp</h3>
+                    <p style="font-size: 14px; color: var(--ink-secondary); margin-bottom: 18px;">
+                        Hãy thử nới rộng khoảng giá, thay đổi số khách hoặc xóa bộ lọc đang áp dụng.
+                    </p>
+                    <a href="/search" class="btn-dark">Xóa tất cả bộ lọc</a>
+                </div>
+            </div>
+
+            <div class="search-map-column" th:unless="${dataUnavailable}">
+                <div th:replace="~{fragments/vietnamMap :: map-widget(${mapResults})}"></div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/filterModal :: filter-modal}"></div>
+    <div th:replace="~{fragments/footer :: site-footer}"></div>
+
+    <script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/head :: common-head('Airbnb | Nhà nghỉ dưỡng cho thuê & Trải nghiệm')}"></head>
+<body>
+
+    <!-- Header Section -->
+    <div th:replace="~{fragments/header :: site-header}"></div>
+
+    <!-- Categories Filter Bar -->
+    <div class="categories-bar">
+        <div class="categories-inner">
+            <div class="categories-scroll-wrap">
+                <div class="categories-container">
+                    <a th:each="cat : ${allCategories}"
+                       th:href="@{/(category=${cat.slug}, showTotal=${showTotal})}"
+                       class="category-item"
+                       th:classappend="${activeCategory == cat.slug} ? ' active' : ''">
+                        <i th:class="${cat.iconClass}"></i>
+                        <span th:text="${cat.label}">Danh mục</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="categories-actions">
+                <button type="button" class="filter-trigger-btn" id="openFilterModalBtn">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Bộ lọc</span>
+                </button>
+
+                <a th:href="@{/(category=${activeCategory}, showTotal=${!showTotal})}"
+                   class="price-toggle-pill"
+                   th:classappend="${showTotal} ? ' active' : ''">
+                    <span>Hiển thị tổng giá trước thuế</span>
+                    <span class="toggle-switch"></span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Home Main Content (List / Sliders OR Map View) -->
+    <main style="flex: 1;" id="homeListingsPane">
+        <!-- Data could not be loaded from the database: error block instead of every listing -->
+        <div class="main-content" th:if="${dataUnavailable}">
+            <div th:replace="~{fragments/dataError :: data-error}"></div>
+        </div>
+
+        <!-- Curated Regional Sliders when "All" ("Tất cả") is selected -->
+        <th:block th:if="${!dataUnavailable and !isCategoryFiltered}">
+            <th:block th:each="sec : ${homeSections}">
+                <div th:replace="~{fragments/homestayListInMain :: homstay-list(${sec.title}, ${sec.provinceQuery}, ${sec.items}, ${showTotal})}"></div>
+            </th:block>
+        </th:block>
+
+        <!-- Filtered Category Grid when a specific category is selected -->
+        <div class="main-content" th:if="${!dataUnavailable and isCategoryFiltered}">
+            <div class="section-header">
+                <h2 class="section-title" th:text="${'Chỗ ở nổi bật · ' + filteredTotalCount + ' kết quả'}">Kết quả theo danh mục</h2>
+                <a href="/" class="btn-ghost"><i class="fa-solid fa-rotate-left"></i> Xem tất cả</a>
+            </div>
+            <div class="listings-grid" th:if="${!#lists.isEmpty(filteredHomestays)}">
+                <th:block th:each="h : ${filteredHomestays}">
+                    <div th:replace="~{fragments/homestayCard :: card(${h}, ${showTotal})}"></div>
+                </th:block>
+            </div>
+            <div th:if="${#lists.isEmpty(filteredHomestays)}" style="text-align:center; padding:60px 20px;">
+                <i class="fa-regular fa-compass" style="font-size:44px; color:var(--ink-secondary); margin-bottom:14px;"></i>
+                <h3 style="margin-bottom:8px;">Chưa có chỗ ở nào trong danh mục này</h3>
+                <a href="/" class="btn-dark" style="margin-top:12px;">Khám phá tất cả chỗ ở</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toggleable Map View Pane on Home -->
+    <section class="main-content" id="homeMapPane" style="display: none; padding-bottom: 40px;" th:unless="${dataUnavailable}">
+        <div class="section-header">
+            <h2 class="section-title">Bản đồ chỗ ở trên khắp Việt Nam</h2>
+            <span style="font-size:14px; color:var(--ink-secondary);">Nhấp vào mức giá trên bản đồ để xem trước chỗ ở</span>
+        </div>
+        <div style="height: 580px;">
+            <div th:replace="~{fragments/vietnamMap :: map-widget(${!isCategoryFiltered ? allHomestaysForMap : filteredHomestays})}"></div>
+        </div>
+    </section>
+
+    <!-- Floating Show Map / Show List Pill Button -->
+    <button type="button" class="floating-map-btn" id="toggleHomeMapBtn" th:unless="${dataUnavailable}">
+        <span>Hiện bản đồ</span>
+        <i class="fa-solid fa-map"></i>
+    </button>
+
+    <!-- Advanced Filters Modal -->
+    <div th:replace="~{fragments/filterModal :: filter-modal}"></div>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: site-footer}"></div>
+
+    <script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head></head>
+<body>
+<div class="homestay-section-container" th:fragment="homstay-list(title, provinceQuery, items, showTotal)">
+    <div class="main-content" data-slider-section>
+        <!-- Header Section: Title & Slider Controls -->
+        <div class="section-header">
+            <a th:href="@{/search(location=${provinceQuery})}" class="section-title-wrapper">
+                <h2 class="section-title" th:text="${title}">Nơi ở tại Thành phố Huế</h2>
+                <span class="section-title-btn" aria-label="Xem thêm nơi ở">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </span>
+            </a>
+
+            <!-- Slider Navigation Buttons (Top Right) -->
+            <div class="slider-controls">
+                <button type="button" class="slider-arrow-btn prev-btn" aria-label="Trượt sang trái">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <button type="button" class="slider-arrow-btn next-btn" aria-label="Trượt sang phải">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Horizontal Slider Carousel -->
+        <div class="slider-wrapper">
+            <div class="slider-track">
+                <th:block th:each="h : ${items}">
+                    <div th:replace="~{fragments/homestayCard :: card(${h}, ${showTotal})}"></div>
+                </th:block>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/head :: common-head('Xác nhận và thanh toán | Airbnb')}"></head>
+<body>
+
+    <div th:replace="~{fragments/header :: site-header}"></div>
+
+    <main class="page-shell">
+        <div style="margin-bottom:14px;">
+            <a th:href="@{/homestay/{id}(id=${homestay.id})}" class="btn-ghost" style="border:none; padding-left:0;">
+                <i class="fa-solid fa-chevron-left"></i> Quay lại trang chỗ ở
+            </a>
+        </div>
+
+        <h1 class="page-title">Xác nhận và thanh toán</h1>
+
+        <div class="alert-banner error" th:if="${bookingError != null}">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span th:text="${bookingError}">Có lỗi xảy ra khi đặt phòng.</span>
+        </div>
+
+        <form th:action="@{/booking/confirm}" method="post" class="checkout-grid">
+            <input type="hidden" name="homestayId" th:value="${homestay.id}">
+            <input type="hidden" name="checkIn" th:value="${checkIn}">
+            <input type="hidden" name="checkOut" th:value="${checkOut}">
+            <input type="hidden" name="adults" th:value="${adults}">
+            <input type="hidden" name="children" th:value="${children}">
+            <input type="hidden" name="infants" th:value="${infants}">
+            <input type="hidden" name="pets" th:value="${pets}">
+
+            <!-- Left Payment & Trip Form -->
+            <div>
+                <div class="detail-section">
+                    <h2 style="font-size:20px; font-weight:700; margin-bottom:14px;">Chuyến đi của bạn</h2>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+                        <div>
+                            <div style="font-weight:600;">Ngày nhận – trả phòng</div>
+                            <div style="font-size:14px; color:var(--ink-secondary);"
+                                 th:text="${checkIn + ' → ' + checkOut + ' (' + quote.nights + ' đêm)'}">2026-12-09 → 2026-12-12</div>
+                        </div>
+                        <a th:href="@{/homestay/{id}(id=${homestay.id})}" style="text-decoration:underline; font-weight:600; font-size:14px;">Chỉnh sửa</a>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <div>
+                            <div style="font-weight:600;">Số lượng khách</div>
+                            <div style="font-size:14px; color:var(--ink-secondary);"
+                                 th:text="${adults + ' người lớn' + (children > 0 ? ', ' + children + ' trẻ em' : '') + (infants > 0 ? ', ' + infants + ' em bé' : '') + (pets > 0 ? ', ' + pets + ' thú cưng' : '')}">
+                                2 người lớn
+                            </div>
+                        </div>
+                        <a th:href="@{/homestay/{id}(id=${homestay.id})}" style="text-decoration:underline; font-weight:600; font-size:14px;">Chỉnh sửa</a>
+                    </div>
+                </div>
+
+                <!-- Payment Method Selector (matches PAYMENT_method in SQL) -->
+                <div class="detail-section">
+                    <h2 style="font-size:20px; font-weight:700; margin-bottom:6px;">Phương thức thanh toán</h2>
+                    <p style="font-size:13.5px; color:var(--ink-secondary);">Thanh toán an toàn, bảo mật theo tiêu chuẩn quốc tế.</p>
+
+                    <div class="payment-methods-list">
+                        <label class="payment-option">
+                            <input type="radio" name="paymentMethod" value="VNPAY" checked>
+                            <div>
+                                <div style="font-weight:700; font-size:14px;">VNPay QR / ATM</div>
+                                <div style="font-size:12px; color:var(--ink-secondary);">Quét mã QR hoặc thẻ nội địa</div>
+                            </div>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="paymentMethod" value="MOMO">
+                            <div>
+                                <div style="font-weight:700; font-size:14px;">Ví điện tử MoMo</div>
+                                <div style="font-size:12px; color:var(--ink-secondary);">Thanh toán tức thì không mất phí</div>
+                            </div>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="paymentMethod" value="STRIPE">
+                            <div>
+                                <div style="font-weight:700; font-size:14px;">Thẻ Visa / Mastercard</div>
+                                <div style="font-size:12px; color:var(--ink-secondary);">Cổng thanh toán quốc tế Stripe</div>
+                            </div>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="paymentMethod" value="BANK_TRANSFER">
+                            <div>
+                                <div style="font-weight:700; font-size:14px;">Chuyển khoản VietQR</div>
+                                <div style="font-size:12px; color:var(--ink-secondary);">Xác nhận thủ công từ Chủ nhà</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Note to Host -->
+                <div class="detail-section">
+                    <h2 style="font-size:20px; font-weight:700; margin-bottom:8px;">Bắt buộc cho chuyến đi</h2>
+                    <label for="noteToHost" style="display:block; font-size:14px; font-weight:600; margin-bottom:6px;">
+                        Nhắn tin cho Chủ nhà <span th:if="${homestay.host != null}" th:text="${homestay.host.fullName}"></span>
+                    </label>
+                    <p style="font-size:13px; color:var(--ink-secondary); margin-bottom:10px;">
+                        Cho chủ nhà biết lý do chuyến đi, giờ nhận phòng dự kiến hoặc yêu cầu đặc biệt.
+                    </p>
+                    <textarea id="noteToHost" name="noteToHost" rows="3" class="form-control" style="width:100%;"
+                              placeholder="Xin chào, mình dự kiến nhận phòng vào khoảng 14:00 chiều..."></textarea>
+                </div>
+
+                <!-- Policy -->
+                <div class="detail-section" style="border-bottom:none;">
+                    <h3 style="font-size:17px; font-weight:700; margin-bottom:6px;">Chính sách hủy &amp; Nội quy</h3>
+                    <p style="font-size:13.5px; color:var(--ink-secondary); margin-bottom:18px;">
+                        Miễn phí hủy trong vòng 48 giờ sau khi đặt phòng. Vui lòng giữ gìn không gian chung và tuân thủ giờ yên tĩnh sau 22:00.
+                    </p>
+                    <button type="submit" class="btn-primary-gradient" style="padding:15px 32px; font-size:16px;">
+                        <i class="fa-solid fa-lock"></i> Xác nhận và thanh toán
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Summary Box -->
+            <aside class="summary-card">
+                <div class="summary-mini-listing">
+                    <img th:src="${homestay.coverPhoto}" th:alt="${homestay.shortTitle}">
+                    <div style="display:flex; flex-direction:column; justify-content:space-between;">
+                        <div>
+                            <div style="font-size:12px; color:var(--ink-secondary);" th:text="${homestay.type}">Biệt thự</div>
+                            <div style="font-size:15px; font-weight:700; margin-top:2px;" th:text="${homestay.shortTitle}">Nhà vườn An Hiên</div>
+                            <div style="font-size:12.5px; color:var(--ink-secondary);" th:text="${homestay.province}">Thành phố Huế</div>
+                        </div>
+                        <div style="font-size:13px; font-weight:600;">
+                            <i class="fa-solid fa-star"></i>
+                            <span th:text="${@fmt.star(homestay.star)}">4.95</span>
+                            <span style="color:var(--ink-secondary); font-weight:400;" th:text="${'(' + homestay.reviewCount + ' đánh giá)'}"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="padding-top:18px;">
+                    <h3 style="font-size:18px; font-weight:700; margin-bottom:12px;">Chi tiết giá</h3>
+                    <div class="booking-breakdown" style="margin-top:0;">
+                        <div class="breakdown-line">
+                            <span th:text="${@fmt.vnd(quote.nightlyPrice) + ' × ' + quote.nights + ' đêm'}"></span>
+                            <span th:text="${@fmt.vnd(quote.baseAmount)}"></span>
+                        </div>
+                        <div class="breakdown-line discount" th:if="${quote.discountAmount > 0}">
+                            <span>Giảm giá ở dài ngày (-8%)</span>
+                            <span th:text="${'-' + @fmt.vnd(quote.discountAmount)}"></span>
+                        </div>
+                        <div class="breakdown-line">
+                            <span>Phí vệ sinh</span>
+                            <span th:text="${@fmt.vnd(quote.cleaningFee)}"></span>
+                        </div>
+                        <div class="breakdown-line">
+                            <span>Phí dịch vụ Airbnb</span>
+                            <span th:text="${@fmt.vnd(quote.serviceFee)}"></span>
+                        </div>
+                        <div class="breakdown-total">
+                            <span>Tổng cộng (VND)</span>
+                            <span th:text="${@fmt.vnd(quote.totalMoney)}"></span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </form>
+    </main>
+
+    <div th:replace="~{fragments/footer :: site-footer}"></div>
+    <script src="/js/main.js"></script>
+</body>
+</html>

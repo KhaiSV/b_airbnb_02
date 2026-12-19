@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head></head>
+<body>
+<div class="modal-overlay" id="filterModal" th:fragment="filter-modal">
+    <div class="modal-card wide">
+        <div class="modal-header">
+            <span>Bộ lọc nâng cao</span>
+            <button type="button" class="modal-close-btn" data-close-modal="filterModal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form action="/search" method="get" id="advancedFilterForm">
+            <input type="hidden" name="category" th:value="${activeCategory != null ? activeCategory : 'all'}">
+            <input type="hidden" name="location" th:value="${filter != null ? filter.location : ''}">
+            <div class="modal-body" style="display: flex; flex-direction: column; gap: 22px;">
+                <!-- Property type -->
+                <div>
+                    <h4 style="font-size: 16px; margin-bottom: 10px;">Loại nơi ở</h4>
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                        <label class="quick-dest-chip" style="display: inline-flex; align-items: center; gap: 6px;">
+                            <input type="radio" name="type" value="" checked> Tất cả loại hình
+                        </label>
+                        <label class="quick-dest-chip" style="display: inline-flex; align-items: center; gap: 6px;">
+                            <input type="radio" name="type" value="Biệt thự"
+                                   th:checked="${filter != null and filter.type == 'Biệt thự'}"> Biệt thự
+                        </label>
+                        <label class="quick-dest-chip" style="display: inline-flex; align-items: center; gap: 6px;">
+                            <input type="radio" name="type" value="Toàn bộ nhà"
+                                   th:checked="${filter != null and filter.type == 'Toàn bộ nhà'}"> Toàn bộ nhà
+                        </label>
+                        <label class="quick-dest-chip" style="display: inline-flex; align-items: center; gap: 6px;">
+                            <input type="radio" name="type" value="Căn hộ"
+                                   th:checked="${filter != null and filter.type == 'Căn hộ'}"> Căn hộ
+                        </label>
+                        <label class="quick-dest-chip" style="display: inline-flex; align-items: center; gap: 6px;">
+                            <input type="radio" name="type" value="Cabin"
+                                   th:checked="${filter != null and filter.type == 'Cabin'}"> Cabin gỗ
+                        </label>
+                        <label class="quick-dest-chip" style="display: inline-flex; align-items: center; gap: 6px;">
+                            <input type="radio" name="type" value="Phòng riêng"
+                                   th:checked="${filter != null and filter.type == 'Phòng riêng'}"> Phòng riêng
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Price range -->
+                <div>
+                    <h4 style="font-size: 16px; margin-bottom: 10px;">Khoảng giá mỗi đêm (₫ VND)</h4>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Giá tối thiểu</label>
+                            <input type="number" name="minPrice" class="form-control" step="100000" min="0"
+                                   th:value="${filter != null ? filter.minPrice : ''}" placeholder="VD: 500000">
+                        </div>
+                        <div class="form-group">
+                            <label>Giá tối đa</label>
+                            <input type="number" name="maxPrice" class="form-control" step="100000" min="0"
+                                   th:value="${filter != null ? filter.maxPrice : ''}" placeholder="VD: 3500000">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bedrooms & bathrooms -->
+                <div>
+                    <h4 style="font-size: 16px; margin-bottom: 10px;">Phòng và giường</h4>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Số phòng ngủ tối thiểu</label>
+                            <select name="minBedrooms" class="form-control">
+                                <option value="">Bất kỳ</option>
+                                <option value="1" th:selected="${filter != null and filter.minBedrooms == 1}">1+ phòng ngủ</option>
+                                <option value="2" th:selected="${filter != null and filter.minBedrooms == 2}">2+ phòng ngủ</option>
+                                <option value="3" th:selected="${filter != null and filter.minBedrooms == 3}">3+ phòng ngủ</option>
+                                <option value="4" th:selected="${filter != null and filter.minBedrooms == 4}">4+ phòng ngủ</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Số phòng tắm tối thiểu</label>
+                            <select name="minBathrooms" class="form-control">
+                                <option value="">Bất kỳ</option>
+                                <option value="1" th:selected="${filter != null and filter.minBathrooms == 1}">1+ phòng tắm</option>
+                                <option value="2" th:selected="${filter != null and filter.minBathrooms == 2}">2+ phòng tắm</option>
+                                <option value="3" th:selected="${filter != null and filter.minBathrooms == 3}">3+ phòng tắm</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Amenities -->
+                <div th:if="${allUtilities != null}">
+                    <h4 style="font-size: 16px; margin-bottom: 10px;">Tiện nghi nổi bật</h4>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                        <label th:each="u : ${allUtilities}" style="display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer;">
+                            <input type="checkbox" name="amenities" th:value="${u.name}"
+                                   th:checked="${filter != null and filter.amenities != null and filter.amenities.contains(u.name)}">
+                            <i th:class="${u.icon}" style="width: 18px; color: var(--ink-secondary);"></i>
+                            <span th:text="${u.name}">Wi-Fi</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <a href="/search" style="font-size: 14px; font-weight: 600; text-decoration: underline;">Xóa tất cả</a>
+                <button type="submit" class="btn-dark">Hiển thị kết quả</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

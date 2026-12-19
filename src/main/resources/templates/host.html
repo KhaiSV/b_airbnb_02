@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/head :: common-head('Trung tâm Chủ nhà | Airbnb')}"></head>
+<body>
+
+    <div th:replace="~{fragments/header :: site-header}"></div>
+
+    <main class="page-shell">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:24px;">
+            <div>
+                <h1 class="page-title" style="margin-bottom:4px;">Trung tâm Chủ nhà (Host)</h1>
+                <p style="font-size:14px; color:var(--ink-secondary);">Quản lý chỗ ở đăng cho thuê, theo dõi doanh thu và phê duyệt đơn đặt phòng.</p>
+            </div>
+            <button type="button" class="btn-primary-gradient" id="openNewListingModalBtn">
+                <i class="fa-solid fa-plus"></i> Đăng chỗ ở mới
+            </button>
+        </div>
+
+        <div class="alert-banner success" th:if="${createdSuccess}">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Đã đăng chỗ ở mới thành công! Chỗ ở của bạn đã hiển thị trên trang chủ và tìm kiếm.</span>
+        </div>
+
+        <!-- KPI Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-card-label">Tổng chỗ ở đang đăng</div>
+                <div class="stat-card-value" th:text="${totalListingsCount}">23</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-label">Doanh thu dự kiến</div>
+                <div class="stat-card-value" style="color:var(--airbnb-pink-dark);" th:text="${@fmt.vnd(totalRevenue)}">0 ₫</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-label">Yêu cầu chờ duyệt</div>
+                <div class="stat-card-value" th:text="${pendingCount}">1</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-label">Hạng Chủ nhà</div>
+                <div class="stat-card-value" style="font-size:18px; display:flex; align-items:center; gap:6px;">
+                    <i class="fa-solid fa-medal" style="color:var(--airbnb-pink);"></i> Superhost 4.94★
+                </div>
+            </div>
+        </div>
+
+        <div class="tabs-bar" data-tabs-container>
+            <button type="button" class="tab-btn active" data-tab-target="hostBookingsTab">
+                Đơn đặt phòng (<span th:text="${#lists.size(hostBookings)}">0</span>)
+            </button>
+            <button type="button" class="tab-btn" data-tab-target="hostListingsTab">
+                Danh sách chỗ ở (<span th:text="${totalListingsCount}">0</span>)
+            </button>
+        </div>
+
+        <!-- Host Bookings Tab -->
+        <div class="tab-panel active" id="hostBookingsTab">
+            <div class="trip-cards-list">
+                <div class="trip-card" th:each="b : ${hostBookings}">
+                    <div class="trip-card-body">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <strong style="font-size:13px;" th:text="${b.bookingCode}">AB-2026</strong>
+                            <span class="status-pill" th:classappend="${b.status}" th:text="${b.status}">PENDING</span>
+                        </div>
+                        <h3 style="font-size:16px; font-weight:700;" th:text="${b.homestayTitle}">Sơn Trà Villa</h3>
+                        <div style="font-size:13.5px; color:var(--ink-secondary);">
+                            Khách đặt: <strong style="color:var(--ink-primary);" th:text="${b.guestName}">Hoàng Nam</strong>
+                        </div>
+                        <div style="font-size:13.5px; color:var(--ink-secondary);">
+                            <span th:text="${@fmt.date(b.checkInDate) + ' → ' + @fmt.date(b.checkOutDate)}"></span> ·
+                            <span th:text="${b.nights + ' đêm · ' + b.totalPrimaryGuests + ' khách'}"></span>
+                        </div>
+                        <p th:if="${b.noteToHost != null and !b.noteToHost.isEmpty()}"
+                           style="font-size:13px; background:var(--bg-subtle); padding:8px 10px; border-radius:6px; color:var(--ink-secondary);"
+                           th:text="'“' + ${b.noteToHost} + '”'"></p>
+
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid var(--border-light); margin-top:auto;">
+                            <strong th:text="${@fmt.vnd(b.totalMoney)}"></strong>
+                            <div style="display:flex; gap:8px;" th:if="${b.status == 'PENDING'}">
+                                <form th:action="@{/host/bookings/{id}/status(id=${b.id})}" method="post">
+                                    <input type="hidden" name="status" value="CONFIRMED">
+                                    <button type="submit" class="btn-dark" style="padding:7px 12px; font-size:13px;">Chấp nhận</button>
+                                </form>
+                                <form th:action="@{/host/bookings/{id}/status(id=${b.id})}" method="post">
+                                    <input type="hidden" name="status" value="CANCELLED">
+                                    <button type="submit" class="btn-ghost" style="padding:7px 12px; font-size:13px;">Từ chối</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Host Listings Tab -->
+        <div class="tab-panel" id="hostListingsTab">
+            <th:block th:if="${dataUnavailable}"><div th:replace="~{fragments/dataError :: data-error}"></div></th:block>
+            <div class="listings-grid" th:unless="${dataUnavailable}">
+                <div class="trip-card" th:each="h : ${listings}">
+                    <img th:src="${h.coverPhoto}" th:alt="${h.shortTitle}" class="trip-card-img">
+                    <div class="trip-card-body">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:12px; color:var(--ink-secondary);" th:text="${h.province + ' · ' + h.type}"></span>
+                            <span style="font-size:13px; font-weight:600;"><i class="fa-solid fa-star"></i> <span th:text="${@fmt.star(h.star)}"></span></span>
+                        </div>
+                        <h3 style="font-size:16px; font-weight:700;" th:text="${h.shortTitle}"></h3>
+                        <div style="font-size:13px; color:var(--ink-secondary);"
+                             th:text="${h.guestCapacity + ' khách · ' + h.bedroomCount + ' PN · ' + h.bathroomCount + ' PT'}"></div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:8px; border-top:1px solid var(--border-light);">
+                            <strong th:text="${@fmt.vnd(h.effectivePrice) + ' / đêm'}"></strong>
+                            <a th:href="@{/homestay/{id}(id=${h.id})}" class="btn-outline" style="padding:6px 12px; font-size:13px;">Xem trang</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create New Listing Modal -->
+    <div class="modal-overlay" id="newListingModal">
+        <div class="modal-card wide">
+            <div class="modal-header">
+                <span>Đăng chỗ ở mới lên Airbnb</span>
+                <button type="button" class="modal-close-btn" data-close-modal="newListingModal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form th:action="@{/host/listings/create}" method="post">
+                <div class="modal-body form-grid">
+                    <div class="form-group">
+                        <label>Tên ngắn gọn *</label>
+                        <input type="text" name="shortTitle" class="form-control" placeholder="VD: Villa Sân Vườn Kim Long" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tỉnh / Thành phố *</label>
+                        <select name="province" class="form-control" required>
+                            <option value="Thành phố Huế">Thành phố Huế</option>
+                            <option value="Đà Nẵng">Đà Nẵng</option>
+                            <option value="Đà Lạt">Đà Lạt</option>
+                            <option value="Hội An">Hội An</option>
+                            <option value="Hà Nội">Hà Nội</option>
+                            <option value="Phú Quốc">Phú Quốc</option>
+                            <option value="Sa Pa">Sa Pa</option>
+                            <option value="Nha Trang">Nha Trang</option>
+                        </select>
+                    </div>
+                    <div class="form-group full">
+                        <label>Tiêu đề đầy đủ</label>
+                        <input type="text" name="longTitle" class="form-control" placeholder="VD: Biệt thự sân vườn yên tĩnh gần sông Hương">
+                    </div>
+                    <div class="form-group full">
+                        <label>Địa chỉ cụ thể *</label>
+                        <input type="text" name="address" class="form-control" placeholder="Số nhà, tên đường, phường/xã..." required>
+                    </div>
+                    <div class="form-group">
+                        <label>Loại hình *</label>
+                        <select name="type" class="form-control">
+                            <option value="Biệt thự">Biệt thự</option>
+                            <option value="Toàn bộ nhà">Toàn bộ nhà</option>
+                            <option value="Cabin">Cabin</option>
+                            <option value="Căn hộ">Căn hộ</option>
+                            <option value="Phòng riêng">Phòng riêng</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Danh mục hiển thị *</label>
+                        <select name="category" class="form-control">
+                            <option value="icons">Biểu tượng</option>
+                            <option value="pool">Hồ bơi tuyệt vời</option>
+                            <option value="beach">Bãi biển</option>
+                            <option value="view">Khung cảnh tuyệt vời</option>
+                            <option value="cabin">Cabin</option>
+                            <option value="heritage">Di sản</option>
+                            <option value="city">Thành phố nổi tiếng</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Giá mỗi đêm (VND) *</label>
+                        <input type="number" name="price" class="form-control" value="1800000" min="300000" step="50000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Ảnh đại diện mẫu</label>
+                        <select name="coverPhoto" class="form-control">
+                            <option value="/images/homestay-hue-1.jpg">Nhà vườn Huế</option>
+                            <option value="/images/homestay-danang-1.jpg">Biệt thự hồ bơi Đà Nẵng</option>
+                            <option value="/images/homestay-dalat-1.jpg">Cabin rừng thông Đà Lạt</option>
+                            <option value="/images/homestay-hoian-1.jpg">Nhà cổ Hội An</option>
+                            <option value="/images/homestay-phuquoc-1.jpg">Bungalow biển Phú Quốc</option>
+                            <option value="/images/homestay-sapa-1.jpg">Nhà gỗ núi Sa Pa</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Số khách tối đa</label>
+                        <input type="number" name="guestCapacity" class="form-control" value="4" min="1" max="16">
+                    </div>
+                    <div class="form-group">
+                        <label>Phòng ngủ / Giường / Phòng tắm</label>
+                        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+                            <input type="number" name="bedroomCount" class="form-control" value="2" min="1" title="Phòng ngủ">
+                            <input type="number" name="bedCount" class="form-control" value="2" min="1" title="Giường">
+                            <input type="number" name="bathroomCount" class="form-control" value="2" min="1" title="Phòng tắm">
+                        </div>
+                    </div>
+                    <div class="form-group full">
+                        <label>Mô tả chi tiết *</label>
+                        <textarea name="description" rows="3" class="form-control" required
+                                  placeholder="Mô tả không gian, tiện nghi và điểm nổi bật xung quanh chỗ ở..."></textarea>
+                    </div>
+                    <div class="form-group full">
+                        <label>Tiện nghi đi kèm</label>
+                        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-top:4px;">
+                            <label th:each="u : ${allUtilities}" style="display:flex; align-items:center; gap:8px; font-weight:400; font-size:13.5px;">
+                                <input type="checkbox" name="utilityNames" th:value="${u.name}" checked>
+                                <span th:text="${u.name}">Wi-Fi</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-ghost" data-close-modal="newListingModal">Hủy</button>
+                    <button type="submit" class="btn-primary-gradient">Xuất bản chỗ ở</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: site-footer}"></div>
+    <script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/head :: common-head(${homestay.shortTitle + ' | Airbnb'})}"></head>
+<body>
+
+    <div th:replace="~{fragments/header :: site-header}"></div>
+
+    <main class="detail-page">
+        <div class="container-detail">
+            <!-- Title & Quick Actions -->
+            <div class="detail-title-row">
+                <div>
+                    <h1 class="detail-title" th:text="${homestay.longTitle}">Tiêu đề homestay</h1>
+                    <div style="font-size:14px; color:var(--ink-secondary); margin-top:4px;">
+                        <i class="fa-solid fa-location-dot" style="color:var(--airbnb-pink);"></i>
+                        <span th:text="${homestay.address}">Địa chỉ</span>
+                    </div>
+                </div>
+                <div class="detail-actions">
+                    <button type="button" class="detail-action-btn" id="shareListingBtn">
+                        <i class="fa-solid fa-arrow-up-from-bracket"></i> Chia sẻ
+                    </button>
+                    <button type="button" class="detail-action-btn detail-heart-btn"
+                            th:attr="data-homestay-id=${homestay.id}">
+                        <i th:class="${homestay.favorite} ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"
+                           th:style="${homestay.favorite} ? 'color: var(--airbnb-pink);' : ''"></i>
+                        <span th:text="${homestay.favorite} ? 'Đã lưu' : 'Lưu'">Lưu</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 5-Photo Bento Gallery -->
+            <div class="bento-gallery">
+                <div th:each="photo, iter : ${homestay.photos}"
+                     th:if="${iter.index < 5}"
+                     class="bento-item"
+                     th:classappend="${iter.index == 0} ? ' bento-hero' : ''"
+                     th:attr="data-open-lightbox=${iter.index}">
+                    <img th:src="${photo}"
+                         th:alt="${homestay.shortTitle + ' ảnh ' + (iter.index + 1)}"
+                         onerror="this.onerror=null;this.src='/images/homestay-hanoi-1.jpg';">
+                </div>
+                <button type="button" class="show-all-photos-btn" data-open-lightbox="0">
+                    <i class="fa-solid fa-grip"></i>
+                    <span>Hiển thị tất cả <span th:text="${#lists.size(homestay.photos)}">5</span> ảnh</span>
+                </button>
+            </div>
+
+            <!-- Main Two-Column Content -->
+            <div class="detail-grid">
+                <!-- Left Details Column -->
+                <div>
+                    <div class="detail-section">
+                        <h2 class="detail-subtitle" th:text="${homestay.shortTitle}">Nhà vườn An Hiên bên sông Hương</h2>
+                        <div class="detail-specs" th:text="${homestay.subTitle}">
+                            6 khách · 3 phòng ngủ · 3 giường · 3 phòng tắm
+                        </div>
+
+                        <!-- Guest Favorite Banner -->
+                        <div class="guest-fav-banner" th:if="${homestay.guestFavorite}">
+                            <div class="laurel-box">
+                                <i class="fa-solid fa-award"></i>
+                                <span>Được khách<br>yêu thích</span>
+                            </div>
+                            <div style="font-size: 13.5px; color: var(--ink-secondary);">
+                                Một trong những ngôi nhà được đánh giá cao nhất trên Airbnb dựa trên điểm số và phản hồi thực tế.
+                            </div>
+                            <div class="fav-stat-box">
+                                <div class="fav-stat-num" th:text="${@fmt.star(homestay.star)}">4.95</div>
+                                <div class="fav-stat-label">★★★★★</div>
+                            </div>
+                            <div class="fav-stat-box">
+                                <div class="fav-stat-num" th:text="${homestay.reviewCount}">84</div>
+                                <div class="fav-stat-label">Đánh giá</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Host Info Section -->
+                    <div class="detail-section" th:if="${homestay.host != null}">
+                        <div class="host-strip">
+                            <div class="host-strip-left">
+                                <div class="avatar-circle coral"
+                                     th:text="${homestay.host.fullName.substring(0,1)}">T</div>
+                                <div>
+                                    <div style="font-size: 16px; font-weight: 600;">
+                                        Chủ nhà: <span th:text="${homestay.host.fullName}">Thanh Thảo</span>
+                                        <span class="superhost-pill" th:if="${homestay.host.superhost}">
+                                            <i class="fa-solid fa-medal"></i>
+                                            <span th:text="${homestay.host.badge}">Chủ nhà siêu cấp</span>
+                                        </span>
+                                    </div>
+                                    <div style="font-size: 13px; color: var(--ink-secondary); margin-top: 2px;">
+                                        <span th:text="${homestay.host.yearsHosting + ' năm kinh nghiệm'}">5 năm</span> ·
+                                        Tỉ lệ phản hồi <span th:text="${homestay.host.responseRate + '%'}">99%</span> ·
+                                        <span th:text="${homestay.host.responseTime}">Trong vòng 1 giờ</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="display:flex; gap:8px;">
+                                <button type="button" class="btn-outline" id="openMessageHostBtn">
+                                    <i class="fa-regular fa-message"></i> Nhắn tin
+                                </button>
+                                <form th:action="@{/host/{hostId}/block(hostId=${homestay.host.id})}" method="post">
+                                    <input type="hidden" name="returnUrl" th:value="@{/}">
+                                    <button type="submit" class="btn-ghost" title="Chặn chủ nhà này">
+                                        <i class="fa-solid fa-ban"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Highlights -->
+                    <div class="detail-section" style="display:flex; flex-direction:column; gap:16px;">
+                        <div class="amenity-row">
+                            <i class="fa-solid fa-door-open"></i>
+                            <div>
+                                <div class="amenity-name">Tự nhận phòng dễ dàng</div>
+                                <div class="amenity-desc">Tự nhận phòng nhanh chóng qua hộp khóa hoặc khóa điện tử thông minh.</div>
+                            </div>
+                        </div>
+                        <div class="amenity-row">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <div>
+                                <div class="amenity-name">Vị trí tuyệt vời</div>
+                                <div class="amenity-desc">95% khách gần đây đánh giá 5 sao cho vị trí của chỗ ở này.</div>
+                            </div>
+                        </div>
+                        <div class="amenity-row">
+                            <i class="fa-regular fa-calendar-check"></i>
+                            <div>
+                                <div class="amenity-name">Hủy miễn phí trước 48 giờ</div>
+                                <div class="amenity-desc">Được hoàn tiền 100% nếu thay đổi kế hoạch trước ngày nhận phòng 2 ngày.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="detail-section">
+                        <h3 style="font-size:19px; font-weight:600; margin-bottom:10px;">Giới thiệu về chỗ ở này</h3>
+                        <p style="font-size:15px; line-height:1.65; color:var(--ink-primary);" th:text="${homestay.description}">
+                            Mô tả chi tiết...
+                        </p>
+                        <p style="font-size:14px; color:var(--ink-secondary); margin-top:12px;" th:if="${homestay.host != null}">
+                            <strong>Ghi chú từ Chủ nhà:</strong> <span th:text="${homestay.host.bio}"></span>
+                        </p>
+                    </div>
+
+                    <!-- Amenities (Utilities) -->
+                    <div class="detail-section">
+                        <h3 style="font-size:19px; font-weight:600;">Nơi này có những gì cho bạn</h3>
+                        <div class="amenities-grid">
+                            <div class="amenity-row" th:each="u : ${homestay.utilities}">
+                                <i th:class="${u.icon}"></i>
+                                <div>
+                                    <div class="amenity-name" th:text="${u.name}">Wi-Fi</div>
+                                    <div class="amenity-desc" th:text="${u.description}">Mô tả tiện nghi</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Sticky Booking Widget -->
+                <aside>
+                    <div class="booking-widget" th:attr="data-homestay-id=${homestay.id}">
+                        <div class="booking-price-row">
+                            <div>
+                                <span th:if="${homestay.hasDiscount()}" class="card-price-old"
+                                      th:text="${@fmt.vnd(homestay.originalPrice)}">2.450.000 ₫</span>
+                                <span class="booking-price-main" th:text="${@fmt.vnd(homestay.effectivePrice)}">1.990.000 ₫</span>
+                                <span style="font-size:14px; color:var(--ink-secondary);">/ đêm</span>
+                            </div>
+                            <div style="font-size:13px; font-weight:600;">
+                                <i class="fa-solid fa-star"></i>
+                                <span th:text="${@fmt.star(homestay.star)}">4.95</span>
+                                <span style="color:var(--ink-secondary); font-weight:400;"
+                                      th:text="${'(' + homestay.reviewCount + ')'}">(84)</span>
+                            </div>
+                        </div>
+
+                        <form action="/booking/checkout" method="get" id="bookingWidgetForm">
+                            <input type="hidden" name="homestayId" th:value="${homestay.id}">
+                            <div class="booking-inputs-box">
+                                <div class="booking-dates-row">
+                                    <div class="booking-input-cell">
+                                        <label for="bwCheckIn">Nhận phòng</label>
+                                        <input type="date" id="bwCheckIn" name="checkIn" th:value="${defaultCheckIn}" required>
+                                    </div>
+                                    <div class="booking-input-cell">
+                                        <label for="bwCheckOut">Trả phòng</label>
+                                        <input type="date" id="bwCheckOut" name="checkOut" th:value="${defaultCheckOut}" required>
+                                    </div>
+                                </div>
+                                <div class="booking-dates-row" style="border-bottom:none;">
+                                    <div class="booking-input-cell">
+                                        <label for="bwAdults">Người lớn</label>
+                                        <select id="bwAdults" name="adults">
+                                            <option th:each="n : ${#numbers.sequence(1, homestay.guestCapacity)}"
+                                                    th:value="${n}"
+                                                    th:text="${n + ' người lớn'}"
+                                                    th:selected="${n == 2 or (homestay.guestCapacity == 1 and n == 1)}">2 người lớn</option>
+                                        </select>
+                                    </div>
+                                    <div class="booking-input-cell">
+                                        <label for="bwChildren">Trẻ em</label>
+                                        <select id="bwChildren" name="children">
+                                            <option value="0" selected>0 trẻ em</option>
+                                            <option value="1">1 trẻ em</option>
+                                            <option value="2">2 trẻ em</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-primary-gradient" style="width:100%; padding:14px;">
+                                Đặt phòng ngay
+                            </button>
+                        </form>
+
+                        <p style="text-align:center; font-size:12.5px; color:var(--ink-secondary); margin-top:10px;">
+                            Bạn vẫn chưa bị trừ tiền ngay ở bước này
+                        </p>
+
+                        <div class="booking-breakdown" id="quoteBreakdown">
+                            <div class="breakdown-line">
+                                <span id="quoteNightLabel"
+                                      th:text="${@fmt.vnd(quote.nightlyPrice) + ' × ' + quote.nights + ' đêm'}">1.990.000 ₫ × 3 đêm</span>
+                                <span id="quoteBaseAmount" th:text="${@fmt.vnd(quote.baseAmount)}">5.970.000 ₫</span>
+                            </div>
+                            <div class="breakdown-line discount" id="quoteDiscountRow"
+                                 th:style="${quote.discountAmount > 0} ? '' : 'display:none;'">
+                                <span>Ưu đãi ở dài ngày (-8%)</span>
+                                <span id="quoteDiscountAmount" th:text="${'-' + @fmt.vnd(quote.discountAmount)}">-0 ₫</span>
+                            </div>
+                            <div class="breakdown-line">
+                                <span>Phí vệ sinh</span>
+                                <span id="quoteCleaning" th:text="${@fmt.vnd(quote.cleaningFee)}">250.000 ₫</span>
+                            </div>
+                            <div class="breakdown-line">
+                                <span>Phí dịch vụ Airbnb (10%)</span>
+                                <span id="quoteService" th:text="${@fmt.vnd(quote.serviceFee)}">597.000 ₫</span>
+                            </div>
+                            <div class="breakdown-total">
+                                <span>Tổng trước thuế</span>
+                                <span id="quoteTotal" th:text="${@fmt.vnd(quote.totalMoney)}">6.817.000 ₫</span>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Ratings & Reviews Section -->
+            <section class="detail-section" id="reviews" style="border-bottom:none; padding-top:36px;">
+                <h2 style="font-size:22px; font-weight:700; display:flex; align-items:center; gap:8px;">
+                    <i class="fa-solid fa-star"></i>
+                    <span th:text="${@fmt.star(homestay.star)}">4.95</span> ·
+                    <span th:text="${homestay.reviewCount + ' đánh giá'}">84 đánh giá</span>
+                </h2>
+
+                <div class="ratings-bars-grid">
+                    <div class="rating-bar-item">
+                        <div class="rating-bar-head"><span>Mức độ sạch sẽ</span><strong th:text="${@fmt.star(homestay.starCleanliness)}">4.98</strong></div>
+                        <div class="rating-progress-bg"><div class="rating-progress-fill" th:style="'width:' + (${homestay.starCleanliness} * 20) + '%'"></div></div>
+                    </div>
+                    <div class="rating-bar-item">
+                        <div class="rating-bar-head"><span>Độ chính xác</span><strong th:text="${@fmt.star(homestay.starAccuracy)}">4.96</strong></div>
+                        <div class="rating-progress-bg"><div class="rating-progress-fill" th:style="'width:' + (${homestay.starAccuracy} * 20) + '%'"></div></div>
+                    </div>
+                    <div class="rating-bar-item">
+                        <div class="rating-bar-head"><span>Nhận phòng</span><strong th:text="${@fmt.star(homestay.starCheckin)}">4.97</strong></div>
+                        <div class="rating-progress-bg"><div class="rating-progress-fill" th:style="'width:' + (${homestay.starCheckin} * 20) + '%'"></div></div>
+                    </div>
+                    <div class="rating-bar-item">
+                        <div class="rating-bar-head"><span>Giao tiếp</span><strong th:text="${@fmt.star(homestay.starCommunication)}">4.99</strong></div>
+                        <div class="rating-progress-bg"><div class="rating-progress-fill" th:style="'width:' + (${homestay.starCommunication} * 20) + '%'"></div></div>
+                    </div>
+                    <div class="rating-bar-item">
+                        <div class="rating-bar-head"><span>Vị trí</span><strong th:text="${@fmt.star(homestay.starLocation)}">4.91</strong></div>
+                        <div class="rating-progress-bg"><div class="rating-progress-fill" th:style="'width:' + (${homestay.starLocation} * 20) + '%'"></div></div>
+                    </div>
+                    <div class="rating-bar-item">
+                        <div class="rating-bar-head"><span>Giá trị</span><strong th:text="${@fmt.star(homestay.starValue)}">4.92</strong></div>
+                        <div class="rating-progress-bg"><div class="rating-progress-fill" th:style="'width:' + (${homestay.starValue} * 20) + '%'"></div></div>
+                    </div>
+                </div>
+
+                <div class="reviews-grid">
+                    <div class="review-card" th:each="rev : ${homestay.reviews}">
+                        <div class="review-author-row">
+                            <div class="avatar-circle" th:text="${rev.userName.substring(0,1)}">K</div>
+                            <div>
+                                <div style="font-size:15px; font-weight:600;" th:text="${rev.userName}">Khánh Linh</div>
+                                <div style="font-size:12.5px; color:var(--ink-secondary);"
+                                     th:text="${rev.userLocation + ' · ' + rev.createdAtDisplay}">TP. HCM · Tháng 11, 2026</div>
+                            </div>
+                        </div>
+                        <div style="font-size:12px; color:var(--ink-primary);">
+                            <i class="fa-solid fa-star"></i>
+                            <strong th:text="${@fmt.star(rev.rating)}">5.00</strong>
+                        </div>
+                        <p class="review-comment" th:text="${rev.comment}">Nhận xét...</p>
+                    </div>
+                </div>
+
+                <!-- Add Review Form -->
+                <div class="review-form-box">
+                    <h3 style="font-size:17px; font-weight:700; margin-bottom:12px;">Chia sẻ trải nghiệm của bạn</h3>
+                    <form th:action="@{/homestay/{id}/review(id=${homestay.id})}" method="post" class="form-grid">
+                        <div class="form-group">
+                            <label for="revRating">Chấm điểm (1 - 5 sao)</label>
+                            <select id="revRating" name="rating" class="form-control">
+                                <option value="5.0" selected>5.0 ★ - Tuyệt vời</option>
+                                <option value="4.5">4.5 ★ - Rất hài lòng</option>
+                                <option value="4.0">4.0 ★ - Hài lòng</option>
+                                <option value="3.5">3.5 ★ - Khá ổn</option>
+                                <option value="3.0">3.0 ★ - Bình thường</option>
+                            </select>
+                        </div>
+                        <div class="form-group full">
+                            <label for="revComment">Nhận xét chi tiết</label>
+                            <textarea id="revComment" name="comment" rows="3" class="form-control"
+                                      placeholder="Bạn thích điều gì nhất ở chỗ ở này?" required></textarea>
+                        </div>
+                        <div class="form-group full">
+                            <button type="submit" class="btn-dark" style="align-self:flex-start;">Gửi đánh giá</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Photo Lightbox Modal -->
+    <div class="lightbox-overlay" id="photoLightbox">
+        <div class="lightbox-top">
+            <button type="button" class="btn-ghost" id="closeLightboxBtn" style="color:#ffffff; border-color:rgba(255,255,255,0.4);">
+                <i class="fa-solid fa-xmark"></i> Đóng
+            </button>
+            <span id="lightboxCounter" style="font-size:14px; font-weight:600;">1 / 5</span>
+            <span style="width:72px;"></span>
+        </div>
+        <div class="lightbox-stage">
+            <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrevBtn"><i class="fa-solid fa-chevron-left"></i></button>
+            <img src="" alt="Homestay Photo" id="lightboxImg">
+            <button type="button" class="lightbox-nav lightbox-next" id="lightboxNextBtn"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+        <div style="display:none;" id="lightboxPhotosSource">
+            <span th:each="p : ${homestay.photos}" th:attr="data-src=${p}"></span>
+        </div>
+    </div>
+
+    <!-- Message Host Modal -->
+    <div class="modal-overlay" id="messageHostModal" th:if="${homestay.host != null}">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span>Nhắn tin cho <span th:text="${homestay.host.fullName}">Chủ nhà</span></span>
+                <button type="button" class="modal-close-btn" data-close-modal="messageHostModal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:14px; color:var(--ink-secondary); margin-bottom:14px;">
+                    Chủ nhà thường phản hồi <strong th:text="${homestay.host.responseTime}">trong vòng 1 giờ</strong>.
+                </p>
+                <div class="form-group">
+                    <label>Nội dung tin nhắn</label>
+                    <textarea id="hostMsgInput" rows="4" class="form-control"
+                              placeholder="Xin chào, mình muốn hỏi thêm về giờ nhận phòng sớm hoặc bãi đỗ xe..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <span></span>
+                <button type="button" class="btn-primary-gradient" id="sendHostMsgBtn">Gửi tin nhắn</button>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: site-footer}"></div>
+    <script src="/js/main.js"></script>
+</body>
+</html>

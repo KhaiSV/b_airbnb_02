@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head></head>
+<body>
+<footer class="footer" th:fragment="site-footer">
+    <div class="footer-columns-wrap">
+        <div class="footer-col">
+            <h4>Hỗ trợ</h4>
+            <ul>
+                <li><a href="/search">Trung tâm trợ giúp</a></li>
+                <li><a href="/trips">Hủy đặt phòng linh hoạt</a></li>
+                <li><a href="/profile">An toàn &amp; bảo mật tài khoản</a></li>
+                <li><a href="/search?category=icons">Tùy chọn hỗ trợ người khuyết tật</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Đón tiếp khách</h4>
+            <ul>
+                <li><a href="/host">Cho thuê nhà trên Airbnb</a></li>
+                <li><a href="/host">AirCover cho Chủ nhà</a></li>
+                <li><a href="/host">Tài nguyên đón tiếp khách</a></li>
+                <li><a href="/search">Diễn đàn cộng đồng</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Airbnb Việt Nam</h4>
+            <ul>
+                <li><a href="/search?location=Thành phố Huế">Khám phá Cố đô Huế</a></li>
+                <li><a href="/search?location=Đà Nẵng">Biệt thự biển Đà Nẵng</a></li>
+                <li><a href="/search?location=Đà Lạt">Nhà gỗ thông Đà Lạt</a></li>
+                <li><a href="/wishlists">Danh sách yêu thích đã lưu</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-container">
+        <div class="footer-left">
+            <span>© 2026 Airbnb Clone, Inc.</span>
+            <span>·</span>
+            <a href="#">Quyền riêng tư</a>
+            <span>·</span>
+            <a href="#">Điều khoản</a>
+            <span>·</span>
+            <a href="#">Sơ đồ trang web</a>
+        </div>
+        <div class="footer-right">
+            <button type="button" class="footer-action-btn open-region-modal">
+                <i class="fa-solid fa-globe"></i> Tiếng Việt (VN)
+            </button>
+            <button type="button" class="footer-action-btn open-region-modal">₫ VND</button>
+            <a href="#" class="footer-icon" aria-label="Facebook"><i class="fa-brands fa-square-facebook"></i></a>
+            <a href="#" class="footer-icon" aria-label="Twitter"><i class="fa-brands fa-square-twitter"></i></a>
+            <a href="#" class="footer-icon" aria-label="Instagram"><i class="fa-brands fa-square-instagram"></i></a>
+        </div>
+    </div>
+
+    <!-- Search Backdrop & Global Modals -->
+    <div class="search-backdrop" id="searchBackdrop"></div>
+
+    <!-- Auth Modal -->
+    <div class="modal-overlay" id="authModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span>Đăng nhập hoặc đăng ký</span>
+                <button type="button" class="modal-close-btn" data-close-modal="authModal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <h3 style="font-size: 20px; margin-bottom: 16px;">Chào mừng bạn đến với Airbnb</h3>
+                <div th:replace="~{fragments/authForms :: auth-forms}"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Region / Language Modal -->
+    <div class="modal-overlay" id="regionModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span>Ngôn ngữ và tiền tệ</span>
+                <button type="button" class="modal-close-btn" data-close-modal="regionModal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 14px; color: var(--ink-secondary); margin-bottom: 16px;">
+                    Hệ thống đang hiển thị giao diện tiếng Việt và đơn vị tiền tệ Việt Nam Đồng (₫ VND).
+                </p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="btn-outline" style="justify-content: flex-start;">
+                        <i class="fa-solid fa-check" style="color: var(--airbnb-pink);"></i>
+                        <span>Tiếng Việt · Việt Nam</span>
+                    </div>
+                    <div class="btn-ghost" style="justify-content: flex-start;">
+                        <span>₫ VND (Việt Nam Đồng)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+</footer>
+</body>
+</html>

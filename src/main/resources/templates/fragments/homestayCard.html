@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head></head>
+<body>
+<div class="homestay-card" th:fragment="card(h, showTotal)">
+    <div class="card-image-box" data-card-carousel>
+        <div class="badge-guest-favorite" th:if="${h.guestFavorite}">Được khách yêu thích</div>
+        <div class="badge-discount" th:if="${h.hasDiscount()}" th:text="'-' + ${h.discountPercent} + '%'">-18%</div>
+
+        <a th:href="@{/homestay/{id}(id=${h.id})}" class="card-slides-link">
+            <img th:each="photo, iter : ${h.photos}"
+                 th:if="${iter.index < 5}"
+                 th:src="${photo}"
+                 th:alt="${h.shortTitle}"
+                 th:classappend="${iter.index == 0} ? ' active' : ''"
+                 class="card-slide-img"
+                 onerror="this.onerror=null;this.src='/images/homestay-hanoi-1.jpg';"
+                 loading="lazy">
+        </a>
+
+        <button type="button" class="card-nav-arrow card-nav-prev" aria-label="Ảnh trước">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button type="button" class="card-nav-arrow card-nav-next" aria-label="Ảnh tiếp">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <div class="card-dots">
+            <span th:each="photo, iter : ${h.photos}"
+                  th:if="${iter.index < 5}"
+                  th:classappend="${iter.index == 0} ? ' active' : ''"
+                  class="card-dot-ind"></span>
+        </div>
+
+        <button type="button"
+                class="heart-btn"
+                th:classappend="${h.favorite} ? ' favorited' : ''"
+                th:attr="data-homestay-id=${h.id}"
+                aria-label="Lưu vào danh sách yêu thích">
+            <i th:class="${h.favorite} ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+        </button>
+    </div>
+
+    <a th:href="@{/homestay/{id}(id=${h.id})}" class="card-info">
+        <div class="card-info-top">
+            <span class="card-title" th:text="${h.shortTitle}">Căn hộ tại Hà Nội</span>
+            <span class="card-rating">
+                <i class="fa-solid fa-star"></i>
+                <span th:text="${@fmt.star(h.star)}">4.95</span>
+            </span>
+        </div>
+        <div class="card-subtitle" th:text="${h.longTitle}">Tiêu đề homestay</div>
+        <div class="card-date-hint" th:text="${h.subTitle}">2 khách · 1 phòng ngủ · 1 giường · 1 phòng tắm</div>
+        <div class="card-price-line" th:if="${showTotal}">
+            <span class="card-price-amount" th:text="${@fmt.vnd(h.twoNightTotalBeforeTax)}">4.230.000 ₫</span>
+            <span class="card-price-unit">tổng 2 đêm trước thuế</span>
+        </div>
+        <div class="card-price-line" th:unless="${showTotal}">
+            <span class="card-price-old" th:if="${h.hasDiscount()}" th:text="${@fmt.vnd(h.originalPrice)}">2.450.000 ₫</span>
+            <span class="card-price-amount" th:text="${@fmt.vnd(h.effectivePrice)}">1.990.000 ₫</span>
+            <span class="card-price-unit">/ đêm</span>
+        </div>
+    </a>
+</div>
+</body>
+</html>

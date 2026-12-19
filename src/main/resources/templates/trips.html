@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/head :: common-head('Chuyến đi của tôi | Airbnb')}"></head>
+<body>
+
+    <div th:replace="~{fragments/header :: site-header}"></div>
+
+    <main class="page-shell">
+        <h1 class="page-title">Chuyến đi</h1>
+
+        <div class="tabs-bar" data-tabs-container>
+            <button type="button" class="tab-btn active" data-tab-target="tabUpcoming">
+                Sắp tới (<span th:text="${#lists.size(upcomingBookings)}">0</span>)
+            </button>
+            <button type="button" class="tab-btn" data-tab-target="tabCompleted">
+                Đã hoàn thành (<span th:text="${#lists.size(completedBookings)}">0</span>)
+            </button>
+            <button type="button" class="tab-btn" data-tab-target="tabCancelled">
+                Đã hủy (<span th:text="${#lists.size(cancelledBookings)}">0</span>)
+            </button>
+        </div>
+
+        <!-- Upcoming -->
+        <div class="tab-panel active" id="tabUpcoming">
+            <div class="trip-cards-list" th:if="${!#lists.isEmpty(upcomingBookings)}">
+                <div class="trip-card" th:each="b : ${upcomingBookings}">
+                    <img th:src="${b.homestayCoverPhoto}" th:alt="${b.homestayTitle}" class="trip-card-img">
+                    <div class="trip-card-body">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                            <span style="font-size:12px; font-weight:700; color:var(--ink-secondary);" th:text="${b.bookingCode}">AB-2026</span>
+                            <span class="status-pill" th:classappend="${b.status}" th:text="${b.status}">CONFIRMED</span>
+                        </div>
+                        <h3 style="font-size:17px; font-weight:700;" th:text="${b.homestayTitle}">Nhà vườn An Hiên</h3>
+                        <div style="font-size:13.5px; color:var(--ink-secondary);">
+                            <i class="fa-regular fa-calendar"></i>
+                            <span th:text="${@fmt.date(b.checkInDate) + ' → ' + @fmt.date(b.checkOutDate)}"></span>
+                            (<span th:text="${b.nights + ' đêm'}"></span>)
+                        </div>
+                        <div style="font-size:13.5px; color:var(--ink-secondary);">
+                            <i class="fa-solid fa-user-group"></i>
+                            <span th:text="${b.totalPrimaryGuests + ' khách · Chủ nhà: ' + b.hostName}"></span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--border-light); margin-top:auto;">
+                            <strong style="font-size:15px;" th:text="${@fmt.vnd(b.totalMoney)}"></strong>
+                            <div style="display:flex; gap:8px;">
+                                <a th:href="@{/homestay/{id}(id=${b.homestayId})}" class="btn-ghost" style="padding:7px 12px; font-size:13px;">Chi tiết</a>
+                                <form th:action="@{/trips/{id}/cancel(id=${b.id})}" method="post">
+                                    <button type="submit" class="btn-outline" style="padding:7px 12px; font-size:13px; border-color:var(--warning); color:var(--warning);">
+                                        Hủy đặt phòng
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div th:if="${#lists.isEmpty(upcomingBookings)}" style="text-align:center; padding:48px 20px; border:1px dashed var(--border-mid); border-radius:var(--radius-lg);">
+                <h3 style="margin-bottom:8px;">Chưa có chuyến đi nào sắp tới</h3>
+                <p style="font-size:14px; color:var(--ink-secondary); margin-bottom:16px;">Đã đến lúc phủi bụi vali và lên kế hoạch cho hành trình tiếp theo của bạn.</p>
+                <a href="/" class="btn-primary-gradient">Bắt đầu tìm kiếm</a>
+            </div>
+        </div>
+
+        <!-- Completed -->
+        <div class="tab-panel" id="tabCompleted">
+            <div class="trip-cards-list" th:if="${!#lists.isEmpty(completedBookings)}">
+                <div class="trip-card" th:each="b : ${completedBookings}">
+                    <img th:src="${b.homestayCoverPhoto}" th:alt="${b.homestayTitle}" class="trip-card-img">
+                    <div class="trip-card-body">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:12px; font-weight:700; color:var(--ink-secondary);" th:text="${b.bookingCode}">AB-2026</span>
+                            <span class="status-pill COMPLETED">COMPLETED</span>
+                        </div>
+                        <h3 style="font-size:17px; font-weight:700;" th:text="${b.homestayTitle}">Nhà Gỗ Thông Reo</h3>
+                        <div style="font-size:13.5px; color:var(--ink-secondary);"
+                             th:text="${@fmt.date(b.checkInDate) + ' → ' + @fmt.date(b.checkOutDate) + ' · ' + b.homestayProvince}"></div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--border-light); margin-top:auto;">
+                            <strong style="font-size:15px;" th:text="${@fmt.vnd(b.totalMoney)}"></strong>
+                            <a th:href="@{/homestay/{id}#reviews(id=${b.homestayId})}" class="btn-dark" style="padding:7px 14px; font-size:13px;">
+                                Viết đánh giá
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div th:if="${#lists.isEmpty(completedBookings)}" style="text-align:center; padding:40px; color:var(--ink-secondary);">
+                Bạn chưa có chuyến đi nào đã hoàn thành.
+            </div>
+        </div>
+
+        <!-- Cancelled -->
+        <div class="tab-panel" id="tabCancelled">
+            <div class="trip-cards-list" th:if="${!#lists.isEmpty(cancelledBookings)}">
+                <div class="trip-card" th:each="b : ${cancelledBookings}">
+                    <img th:src="${b.homestayCoverPhoto}" th:alt="${b.homestayTitle}" class="trip-card-img" style="filter:grayscale(40%);">
+                    <div class="trip-card-body">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:12px; font-weight:700; color:var(--ink-secondary);" th:text="${b.bookingCode}">AB-2026</span>
+                            <span class="status-pill CANCELLED">CANCELLED</span>
+                        </div>
+                        <h3 style="font-size:17px; font-weight:700;" th:text="${b.homestayTitle}"></h3>
+                        <div style="font-size:13.5px; color:var(--ink-secondary);"
+                             th:text="${@fmt.date(b.checkInDate) + ' → ' + @fmt.date(b.checkOutDate)}"></div>
+                        <div style="margin-top:auto; padding-top:8px; border-top:1px solid var(--border-light); display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:13px; color:var(--ink-secondary);">Đã hủy</span>
+                            <a th:href="@{/homestay/{id}(id=${b.homestayId})}" class="btn-ghost" style="padding:7px 12px; font-size:13px;">Đặt lại</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div th:if="${#lists.isEmpty(cancelledBookings)}" style="text-align:center; padding:40px; color:var(--ink-secondary);">
+                Không có đơn đặt phòng nào bị hủy.
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: site-footer}"></div>
+    <script src="/js/main.js"></script>
+</body>
+</html>

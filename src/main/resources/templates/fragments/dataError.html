@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head></head>
+<body>
+<!--
+    Error block that replaces the homestay listings when data could not be loaded from the database
+    (model attribute dataUnavailable, see GlobalModelAdvice).
+-->
+<div th:fragment="data-error" class="data-error" role="alert">
+    <i class="fa-solid fa-triangle-exclamation data-error-icon"></i>
+    <h3 class="data-error-title">Không thể tải dữ liệu chỗ ở</h3>
+    <p class="data-error-text">
+        Hệ thống chưa kết nối được tới cơ sở dữ liệu nên không có chỗ ở nào để hiển thị.
+        Vui lòng thử lại sau ít phút, trang sẽ tự có dữ liệu khi kết nối được khôi phục.
+    </p>
+    <button type="button" class="btn-primary-gradient" onclick="window.location.reload()">
+        <i class="fa-solid fa-rotate-right"></i> Tải lại trang
+    </button>
+</div>
+</body>
+</html>

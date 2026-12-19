@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head></head>
+<body>
+<header class="header" th:fragment="site-header">
+    <div class="header-container">
+        <!-- Logo -->
+        <a href="/" class="header-logo">
+            <i class="fa-brands fa-airbnb"></i>
+            <span>airbnb</span>
+        </a>
+
+        <!-- Compact Pill Search Bar -->
+        <div class="search-bar" id="compactSearchBar" role="button" tabindex="0" aria-label="Mở thanh tìm kiếm">
+            <span class="search-item"
+                  th:text="${filter != null and filter.location != null and !filter.location.isEmpty()} ? ${filter.location} : 'Địa điểm bất kỳ'">Địa điểm bất kỳ</span>
+            <span class="search-divider"></span>
+            <span class="search-item"
+                  th:text="${filter != null and filter.checkIn != null and !filter.checkIn.isEmpty()} ? ${filter.checkIn + ' → ' + filter.checkOut} : 'Tuần bất kỳ'">Tuần bất kỳ</span>
+            <span class="search-divider"></span>
+            <span class="search-item text-muted"
+                  th:text="${filter != null and filter.totalGuests > 1} ? ${filter.totalGuests + ' khách'} : 'Thêm khách'">Thêm khách</span>
+            <span class="search-btn">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+        </div>
+
+        <!-- User Menu Right -->
+        <div class="header-user-menu">
+            <a href="/host" class="host-link">Cho thuê chỗ ở qua Airbnb</a>
+            <button type="button" class="globe-btn" id="openRegionModalBtn" aria-label="Ngôn ngữ và tiền tệ">
+                <i class="fa-solid fa-globe"></i>
+            </button>
+
+            <div class="user-menu-wrapper">
+                <button type="button" class="user-profile-btn" id="userMenuBtn" aria-expanded="false">
+                    <i class="fa-solid fa-bars"></i>
+                    <span th:if="${currentUser.loggedIn and #strings.isEmpty(currentUser.avatar)}" class="user-avatar-badge" th:text="${currentUser.initials}">M</span>
+                    <span th:if="${currentUser.loggedIn and !#strings.isEmpty(currentUser.avatar)}" class="user-avatar-badge has-photo">
+                        <img th:src="${currentUser.avatar}" alt="" referrerpolicy="no-referrer">
+                    </span>
+                    <span th:unless="${currentUser.loggedIn}" class="user-avatar-badge guest">
+                        <i class="fa-solid fa-user"></i>
+                    </span>
+                </button>
+
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="user-dropdown-header" th:if="${currentUser.loggedIn}">
+                        <div class="user-dropdown-name" th:text="${currentUser.fullName}">Nguyễn Minh Anh</div>
+                        <div class="user-dropdown-sub" th:text="${currentUser.email}">minhanh@airbnb-vn.demo</div>
+                    </div>
+
+                    <th:block th:if="${currentUser.loggedIn}">
+                        <a href="/trips" class="user-dropdown-item strong">
+                            <i class="fa-solid fa-suitcase-rolling"></i> Chuyến đi của tôi
+                        </a>
+                        <a href="/wishlists" class="user-dropdown-item strong">
+                            <i class="fa-regular fa-heart"></i> Danh sách yêu thích
+                            <span class="wishlist-pill-badge" id="headerWishlistCount" th:text="${wishlistCount}">0</span>
+                        </a>
+                        <div class="user-dropdown-divider"></div>
+                        <a href="/host" class="user-dropdown-item">
+                            <i class="fa-solid fa-house-user"></i> Trung tâm Chủ nhà
+                        </a>
+                        <a href="/profile" class="user-dropdown-item">
+                            <i class="fa-regular fa-id-card"></i> Tài khoản &amp; Hồ sơ
+                        </a>
+                        <div class="user-dropdown-divider"></div>
+                        <form th:action="@{/auth/logout}" method="post">
+                            <button type="submit" class="user-dropdown-item">
+                                <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
+                            </button>
+                        </form>
+                    </th:block>
+
+                    <th:block th:unless="${currentUser.loggedIn}">
+                        <button type="button" class="user-dropdown-item strong" id="openAuthModalBtn" data-open-auth="login">
+                            <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập
+                        </button>
+                        <button type="button" class="user-dropdown-item" data-open-auth="register">
+                            <i class="fa-solid fa-user-plus"></i> Đăng ký
+                        </button>
+                        <div class="user-dropdown-divider"></div>
+                        <a href="/search" class="user-dropdown-item">
+                            <i class="fa-solid fa-compass"></i> Khám phá chỗ ở
+                        </a>
+                        <a href="/host" class="user-dropdown-item">
+                            <i class="fa-solid fa-house-user"></i> Cho thuê chỗ ở qua Airbnb
+                        </a>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expandable Search Panel -->
+    <div class="expanded-search-panel" id="expandedSearchPanel">
+        <form class="expanded-search-form" action="/search" method="get">
+            <div class="esp-field">
+                <label for="espLocation">Địa điểm</label>
+                <input type="text" id="espLocation" name="location"
+                       th:value="${filter != null ? filter.location : ''}"
+                       placeholder="Tìm kiếm điểm đến (Huế, Đà Nẵng...)">
+            </div>
+            <div class="esp-field">
+                <label for="espCheckIn">Nhận phòng</label>
+                <input type="date" id="espCheckIn" name="checkIn"
+                       th:value="${filter != null ? filter.checkIn : ''}">
+            </div>
+            <div class="esp-field">
+                <label for="espCheckOut">Trả phòng</label>
+                <input type="date" id="espCheckOut" name="checkOut"
+                       th:value="${filter != null ? filter.checkOut : ''}">
+            </div>
+            <div class="esp-field">
+                <label for="espAdults">Khách</label>
+                <select id="espAdults" name="adults">
+                    <option value="1" th:selected="${filter != null and filter.adults == 1}">1 khách</option>
+                    <option value="2" th:selected="${filter == null or filter.adults == 2}">2 khách</option>
+                    <option value="3" th:selected="${filter != null and filter.adults == 3}">3 khách</option>
+                    <option value="4" th:selected="${filter != null and filter.adults == 4}">4 khách</option>
+                    <option value="6" th:selected="${filter != null and filter.adults == 6}">6 khách</option>
+                    <option value="8" th:selected="${filter != null and filter.adults == 8}">8+ khách</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-primary-gradient esp-submit-btn">
+                <i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm
+            </button>
+        </form>
+
+        <div class="quick-destinations">
+            <span class="quick-dest-label">Điểm đến nổi bật:</span>
+            <button type="button" class="quick-dest-chip" data-dest="Hà Nội">Hà Nội</button>
+            <button type="button" class="quick-dest-chip" data-dest="Đà Nẵng">Đà Nẵng</button>
+            <button type="button" class="quick-dest-chip" data-dest="Hội An">Hội An</button>
+            <button type="button" class="quick-dest-chip" data-dest="Quảng Nam">Quảng Nam</button>
+            <button type="button" class="quick-dest-chip" data-dest="Hưng Yên">Hưng Yên</button>
+        </div>
+    </div>
+</header>
+</body>
+</html>

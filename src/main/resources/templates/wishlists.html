@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/head :: common-head('Danh sách yêu thích | Airbnb')}"></head>
+<body>
+
+    <div th:replace="~{fragments/header :: site-header}"></div>
+
+    <main class="page-shell" style="max-width: var(--container-max); padding-left:40px; padding-right:40px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:24px;">
+            <div>
+                <h1 class="page-title" style="margin-bottom:4px;">Danh sách yêu thích</h1>
+                <p style="font-size:14px; color:var(--ink-secondary);">
+                    Bạn đã lưu <strong th:text="${#lists.size(wishlists)}">0</strong> chỗ ở cho kỳ nghỉ sắp tới.
+                </p>
+            </div>
+            <a href="/search" class="btn-outline">Khám phá thêm chỗ ở</a>
+        </div>
+
+        <div class="listings-grid" th:if="${!#lists.isEmpty(wishlists)}">
+            <th:block th:each="h : ${wishlists}">
+                <div th:replace="~{fragments/homestayCard :: card(${h}, false)}"></div>
+            </th:block>
+        </div>
+
+        <th:block th:if="${dataUnavailable}"><div th:replace="~{fragments/dataError :: data-error}"></div></th:block>
+
+        <div th:if="${!dataUnavailable and #lists.isEmpty(wishlists)}" style="text-align:center; padding:64px 20px; border:1px dashed var(--border-mid); border-radius:var(--radius-lg);">
+            <i class="fa-regular fa-heart" style="font-size:44px; color:var(--airbnb-pink); margin-bottom:14px;"></i>
+            <h3 style="margin-bottom:8px;">Tạo danh sách yêu thích đầu tiên của bạn</h3>
+            <p style="font-size:14px; color:var(--ink-secondary); margin-bottom:18px;">
+                Nhấn biểu tượng trái tim trên bất kỳ homestay nào để lưu lại nơi ở bạn muốn ghé thăm.
+            </p>
+            <a href="/" class="btn-primary-gradient">Khám phá ngay</a>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: site-footer}"></div>
+    <script src="/js/main.js"></script>
+</body>
+</html>

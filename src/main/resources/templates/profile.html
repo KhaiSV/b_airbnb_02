@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/head :: common-head('Tài khoản & Hồ sơ | Airbnb')}"></head>
+<body>
+
+    <div th:replace="~{fragments/header :: site-header}"></div>
+
+    <main class="page-shell">
+        <div class="alert-banner success" th:if="${savedSuccess}">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Thông tin hồ sơ của bạn đã được cập nhật thành công!</span>
+        </div>
+
+        <div class="alert-banner error" th:if="${profileError != null}" role="alert">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span th:text="${profileError}">Không thể cập nhật hồ sơ.</span>
+        </div>
+
+        <div class="profile-layout">
+            <!-- Passport Card -->
+            <aside class="passport-card">
+                <div class="avatar-circle" style="width:96px; height:96px; font-size:36px; margin:0 auto 14px;"
+                     th:if="${#strings.isEmpty(currentUser.avatar)}"
+                     th:text="${currentUser.initials}">M</div>
+                <img th:unless="${#strings.isEmpty(currentUser.avatar)}" th:src="${currentUser.avatar}" alt=""
+                     referrerpolicy="no-referrer"
+                     style="width:96px; height:96px; border-radius:50%; object-fit:cover; display:block; margin:0 auto 14px;">
+                <h2 style="font-size:22px; font-weight:700;" th:text="${currentUser.fullName}">Nguyễn Minh Anh</h2>
+                <p style="font-size:13.5px; color:var(--ink-secondary); margin-top:4px;">
+                    @<span th:text="${currentUser.username}">minhanh.nguyen</span>
+                </p>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:22px; padding-top:18px; border-top:1px solid var(--border-light);">
+                    <div>
+                        <div style="font-size:18px; font-weight:700;" th:text="${bookingsCount}">2</div>
+                        <div style="font-size:12px; color:var(--ink-secondary);">Chuyến đi</div>
+                    </div>
+                    <div>
+                        <div style="font-size:18px; font-weight:700;" th:text="${2026 - currentUser.joinedYear}">4</div>
+                        <div style="font-size:12px; color:var(--ink-secondary);">Năm trên Airbnb</div>
+                    </div>
+                </div>
+
+                <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border-light); text-align:left; font-size:13.5px; display:flex; flex-direction:column; gap:8px;">
+                    <div th:if="${currentUser.verified}"><i class="fa-solid fa-shield-halved" style="color:var(--success); width:20px;"></i> Đã xác minh qua Google</div>
+                    <div><i class="fa-regular fa-envelope" style="color:var(--ink-secondary); width:20px;"></i> <span th:text="${currentUser.email}"></span></div>
+                    <div><i class="fa-solid fa-phone" style="color:var(--ink-secondary); width:20px;"></i> <span th:text="${currentUser.phone}"></span></div>
+                </div>
+            </aside>
+
+            <!-- Edit Profile Form + Blocked Hosts -->
+            <div style="display:flex; flex-direction:column; gap:28px;">
+                <section style="border:1px solid var(--border-light); border-radius:var(--radius-lg); padding:26px;">
+                    <h1 style="font-size:22px; font-weight:700; margin-bottom:18px;">Chỉnh sửa thông tin cá nhân</h1>
+                    <form th:action="@{/profile/update}" method="post" class="form-grid">
+                        <div class="form-group">
+                            <label for="pfLastName">Họ</label>
+                            <input type="text" id="pfLastName" name="lastName" class="form-control" th:value="${currentUser.lastName}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="pfFirstName">Tên</label>
+                            <input type="text" id="pfFirstName" name="firstName" class="form-control" th:value="${currentUser.firstName}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="pfEmail">Email</label>
+                            <input type="email" id="pfEmail" name="email" class="form-control" th:value="${currentUser.email}"
+                                   th:readonly="${currentUser.googleAccount}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="pfPhone">Số điện thoại</label>
+                            <input type="text" id="pfPhone" name="phone" class="form-control" th:value="${currentUser.phone}">
+                        </div>
+                        <div class="form-group full">
+                            <label for="pfDesc">Giới thiệu bản thân</label>
+                            <textarea id="pfDesc" name="description" rows="4" class="form-control" th:text="${currentUser.description}"></textarea>
+                        </div>
+                        <div class="form-group full" style="margin-top:4px;">
+                            <button type="submit" class="btn-primary-gradient" style="align-self:flex-start;">Lưu thay đổi</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Blocked Hosts List (mirrors USER_block_HOST) -->
+                <section style="border:1px solid var(--border-light); border-radius:var(--radius-lg); padding:26px;">
+                    <h2 style="font-size:18px; font-weight:700; margin-bottom:8px;">Chủ nhà đã chặn</h2>
+                    <p style="font-size:13.5px; color:var(--ink-secondary); margin-bottom:16px;">
+                        Chỗ ở của các chủ nhà trong danh sách này sẽ không hiển thị khi bạn tìm kiếm.
+                    </p>
+
+                    <div th:if="${!#lists.isEmpty(blockedHosts)}" style="display:flex; flex-direction:column; gap:10px;">
+                        <div th:each="bh : ${blockedHosts}"
+                             style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:var(--bg-subtle); border-radius:var(--radius-sm);">
+                            <div>
+                                <strong th:text="${bh.fullName}">Chủ nhà</strong>
+                                <div style="font-size:12px; color:var(--ink-secondary);" th:text="${bh.badge}">Chủ nhà siêu cấp</div>
+                            </div>
+                            <form th:action="@{/host/{hostId}/block(hostId=${bh.id})}" method="post">
+                                <input type="hidden" name="returnUrl" value="/profile">
+                                <button type="submit" class="btn-outline" style="padding:6px 12px; font-size:13px;">Bỏ chặn</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div th:if="${#lists.isEmpty(blockedHosts)}" style="font-size:14px; color:var(--ink-secondary);">
+                        Bạn chưa chặn chủ nhà nào.
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: site-footer}"></div>
+    <script src="/js/main.js"></script>
+</body>
+</html>
