@@ -38,6 +38,8 @@ __pycache__
 *.py
 *.sql
 *.csv
+*.jpg
+mvnw.cmd
 
 ### Environment ###
 .env
