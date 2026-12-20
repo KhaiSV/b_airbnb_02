@@ -105,15 +105,15 @@ public class AirbnbDataService {
 
     private void initCategories() {
         categories.add(new CategoryItem("all", "Tất cả", "fa-solid fa-border-all"));
-        categories.add(new CategoryItem("icons", "Biểu tượng", "fa-solid fa-ticket"));
-        categories.add(new CategoryItem("pool", "Hồ bơi tuyệt vời", "fa-solid fa-water-ladder"));
-        categories.add(new CategoryItem("beach", "Bãi biển", "fa-solid fa-umbrella-beach"));
-        categories.add(new CategoryItem("view", "Khung cảnh tuyệt vời", "fa-solid fa-mountain-sun"));
-        categories.add(new CategoryItem("cabin", "Cabin", "fa-solid fa-house-chimney"));
-        categories.add(new CategoryItem("heritage", "Di sản", "fa-solid fa-landmark"));
-        categories.add(new CategoryItem("mountain", "Núi cao", "fa-solid fa-mountain"));
-        categories.add(new CategoryItem("camping", "Khu cắm trại", "fa-solid fa-campground"));
-        categories.add(new CategoryItem("city", "Thành phố nổi tiếng", "fa-solid fa-city"));
+        // categories.add(new CategoryItem("icons", "Biểu tượng", "fa-solid fa-ticket"));
+        // categories.add(new CategoryItem("pool", "Hồ bơi tuyệt vời", "fa-solid fa-water-ladder"));
+        // categories.add(new CategoryItem("beach", "Bãi biển", "fa-solid fa-umbrella-beach"));
+        // categories.add(new CategoryItem("view", "Khung cảnh tuyệt vời", "fa-solid fa-mountain-sun"));
+        // categories.add(new CategoryItem("cabin", "Cabin", "fa-solid fa-house-chimney"));
+        // categories.add(new CategoryItem("heritage", "Di sản", "fa-solid fa-landmark"));
+        // categories.add(new CategoryItem("mountain", "Núi cao", "fa-solid fa-mountain"));
+        // categories.add(new CategoryItem("camping", "Khu cắm trại", "fa-solid fa-campground"));
+        // categories.add(new CategoryItem("city", "Thành phố nổi tiếng", "fa-solid fa-city"));
     }
 
     private void initUtilities() {
