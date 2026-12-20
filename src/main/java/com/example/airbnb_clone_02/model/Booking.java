@@ -1,5 +1,6 @@
 package com.example.airbnb_clone_02.model;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -30,6 +31,8 @@ public class Booking {
     private String paymentStatus; // SUCCESS, PENDING, FAILED
     private String noteToHost;
     private String createdAtDisplay;
+    /** While an online payment is pending, the dates stay reserved until this moment; null otherwise. */
+    private Instant holdExpiresAt;
 
     public Booking() {
     }
@@ -244,5 +247,13 @@ public class Booking {
 
     public void setCreatedAtDisplay(String createdAtDisplay) {
         this.createdAtDisplay = createdAtDisplay;
+    }
+
+    public Instant getHoldExpiresAt() {
+        return holdExpiresAt;
+    }
+
+    public void setHoldExpiresAt(Instant holdExpiresAt) {
+        this.holdExpiresAt = holdExpiresAt;
     }
 }

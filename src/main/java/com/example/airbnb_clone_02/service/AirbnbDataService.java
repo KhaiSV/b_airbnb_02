@@ -17,6 +17,8 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 // import org.springframework.boot.autoconfigure.web.WebProperties.Resources.Chain.Strategy;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -25,6 +27,9 @@ import java.util.stream.Collectors;
 
 @Service
 public class AirbnbDataService {
+
+    /** How long an unpaid online-payment booking keeps its dates (Stripe Checkout sessions last at least 30 minutes). */
+    public static final Duration PAYMENT_HOLD = Duration.ofMinutes(31);
 
     private static final Logger log = LoggerFactory.getLogger(AirbnbDataService.class);
 
@@ -505,6 +510,7 @@ public class AirbnbDataService {
     }
 
     public List<Booking> getUserBookings() {
+        expireStaleHolds();
         UUID me = getCurrentUser().getId();
         return bookings.stream()
                 .filter(b -> me.equals(b.getUserId()))
@@ -537,6 +543,19 @@ public class AirbnbDataService {
     public Booking createBooking(UUID homestayId, LocalDate checkIn, LocalDate checkOut,
                                  int adults, int children, int infants, int pets,
                                  String paymentMethod, String noteToHost) {
+        return createBooking(homestayId, checkIn, checkOut, adults, children, infants, pets,
+                paymentMethod, noteToHost, false);
+    }
+
+    /**
+     * @param awaitingPayment true when the guest still has to pay on an external page (e.g. Stripe): the booking
+     *                        is created as PENDING and holds the dates for {@link #PAYMENT_HOLD} until it is
+     *                        confirmed or the hold expires
+     */
+    public synchronized Booking createBooking(UUID homestayId, LocalDate checkIn, LocalDate checkOut,
+                                 int adults, int children, int infants, int pets,
+                                 String paymentMethod, String noteToHost, boolean awaitingPayment) {
+        expireStaleHolds();
         Homestay h = findHomestayById(homestayId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy chỗ ở."));
 
@@ -579,6 +598,11 @@ public class AirbnbDataService {
         b.setPaymentMethod(paymentMethod != null && !paymentMethod.isBlank() ? paymentMethod : "VNPAY");
         b.setPaymentStatus("BANK_TRANSFER".equals(b.getPaymentMethod()) ? "PENDING" : "SUCCESS");
         b.setStatus("SUCCESS".equals(b.getPaymentStatus()) ? "CONFIRMED" : "PENDING");
+        if (awaitingPayment) {
+            b.setPaymentStatus("PENDING");
+            b.setStatus("PENDING");
+            b.setHoldExpiresAt(Instant.now().plus(PAYMENT_HOLD));
+        }
         b.setNoteToHost(noteToHost);
         b.setCreatedAtDisplay("Hôm nay");
         bookings.add(0, b);
@@ -590,8 +614,31 @@ public class AirbnbDataService {
             b.setStatus(newStatus);
             if ("CONFIRMED".equals(newStatus)) {
                 b.setPaymentStatus("SUCCESS");
+                b.setHoldExpiresAt(null);
             }
         });
+    }
+
+    /** The online payment failed or was cancelled: cancel the booking and release its dates. */
+    public void markPaymentFailed(UUID bookingId) {
+        findBookingById(bookingId).ifPresent(b -> {
+            if ("PENDING".equals(b.getPaymentStatus())) {
+                b.setPaymentStatus("FAILED");
+                b.setStatus("CANCELLED");
+                b.setHoldExpiresAt(null);
+            }
+        });
+    }
+
+    /** Cancels bookings whose payment hold ran out, so abandoned payment pages do not block dates forever. */
+    private void expireStaleHolds() {
+        Instant now = Instant.now();
+        for (Booking b : bookings) {
+            if (b.getHoldExpiresAt() != null && b.getHoldExpiresAt().isBefore(now)
+                    && "PENDING".equals(b.getPaymentStatus())) {
+                markPaymentFailed(b.getId());
+            }
+        }
     }
 
     public void submitReview(UUID homestayId, double rating, String comment) {

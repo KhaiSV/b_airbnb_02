@@ -77,6 +77,11 @@
                             <div>
                                 <div style="font-weight:700; font-size:14px;">Thẻ Visa / Mastercard</div>
                                 <div style="font-size:12px; color:var(--ink-secondary);">Cổng thanh toán quốc tế Stripe</div>
+                                <div th:if="${stripeEnabled}" style="font-size:12px; color:var(--ink-secondary); margin-top:4px;">
+                                    <span class="status-pill PENDING">Sandbox</span>
+                                    Thẻ thử: <strong>4242 4242 4242 4242</strong> (Visa) hoặc <strong>5555 5555 5555 4444</strong> (Mastercard),
+                                    hạn dùng bất kỳ trong tương lai, CVC bất kỳ.
+                                </div>
                             </div>
                         </label>
                         <label class="payment-option">
