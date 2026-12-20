@@ -1517,6 +1517,60 @@ img {
     background: transparent;
 }
 
+/* +/- counter used for guest counts in the booking widget: value on the left, buttons on the right */
+.guest-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.booking-input-cell .guest-stepper input {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: left;
+    font-weight: 600;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.guest-stepper input::-webkit-outer-spin-button,
+.guest-stepper input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.stepper-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: 0 0 auto;
+}
+
+.stepper-btn {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--ink-primary);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stepper-btn:hover:not(:disabled) {
+    color: var(--airbnb-pink);
+}
+
+.stepper-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
 .booking-breakdown {
     margin-top: 16px;
     display: flex;

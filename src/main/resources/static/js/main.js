@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initTabs();
     initDetailExtras();
     initAuthForms();
+    initGuestSteppers();
 });
 
 /* --- CSRF (Spring Security): the token lives in a <meta> tag of the head fragment --- */
@@ -536,4 +537,34 @@ function initDetailExtras() {
             showToast('Đã gửi tin nhắn tới Chủ nhà!');
         });
     }
+}
+
+// +/- counters (e.g. adults/children in the booking widget); bounds come from the input's min/max
+function initGuestSteppers() {
+    document.querySelectorAll('[data-stepper]').forEach(stepper => {
+        const input = stepper.querySelector('input');
+        const minusBtn = stepper.querySelector('[data-step="-1"]');
+        const plusBtn = stepper.querySelector('[data-step="1"]');
+        if (!input || !minusBtn || !plusBtn) return;
+
+        const min = parseInt(input.min, 10);
+        const max = parseInt(input.max, 10);
+
+        const render = () => {
+            const value = parseInt(input.value, 10) || 0;
+            minusBtn.disabled = value <= min;
+            plusBtn.disabled = value >= max;
+        };
+
+        stepper.addEventListener('click', event => {
+            const btn = event.target.closest('[data-step]');
+            if (!btn || btn.disabled) return;
+            const next = (parseInt(input.value, 10) || 0) + parseInt(btn.dataset.step, 10);
+            input.value = Math.min(max, Math.max(min, next));
+            render();
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+
+        render();
+    });
 }

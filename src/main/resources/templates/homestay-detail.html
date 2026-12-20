@@ -197,20 +197,23 @@
                                 <div class="booking-dates-row" style="border-bottom:none;">
                                     <div class="booking-input-cell">
                                         <label for="bwAdults">Người lớn</label>
-                                        <select id="bwAdults" name="adults">
-                                            <option th:each="n : ${#numbers.sequence(1, homestay.guestCapacity)}"
-                                                    th:value="${n}"
-                                                    th:text="${n + ' người lớn'}"
-                                                    th:selected="${n == 2 or (homestay.guestCapacity == 1 and n == 1)}">2 người lớn</option>
-                                        </select>
+                                        <div class="guest-stepper" data-stepper>
+                                            <input type="number" id="bwAdults" name="adults" value="2" min="0" max="10" readonly>
+                                            <div class="stepper-actions">
+                                                <button type="button" class="stepper-btn" data-step="-1" aria-label="Giảm số người lớn">&minus;</button>
+                                                <button type="button" class="stepper-btn" data-step="1" aria-label="Tăng số người lớn">+</button>
+                                            </div>
+                                        </div>
                                     </div>
                                     <div class="booking-input-cell">
                                         <label for="bwChildren">Trẻ em</label>
-                                        <select id="bwChildren" name="children">
-                                            <option value="0" selected>0 trẻ em</option>
-                                            <option value="1">1 trẻ em</option>
-                                            <option value="2">2 trẻ em</option>
-                                        </select>
+                                        <div class="guest-stepper" data-stepper>
+                                            <input type="number" id="bwChildren" name="children" value="0" min="0" max="10" readonly>
+                                            <div class="stepper-actions">
+                                                <button type="button" class="stepper-btn" data-step="-1" aria-label="Giảm số trẻ em">&minus;</button>
+                                                <button type="button" class="stepper-btn" data-step="1" aria-label="Tăng số trẻ em">+</button>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
